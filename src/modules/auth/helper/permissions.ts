@@ -120,6 +120,11 @@ export const PERMISSIONS = {
     DELETE: "descuentos:delete",
   },
 
+  NEGOCIO: {
+    READ: "negocio:read",
+    UPDATE: "negocio:update",
+  },
+
   REPORT: {
     READ: "reporte:read",
   },

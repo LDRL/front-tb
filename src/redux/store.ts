@@ -18,6 +18,7 @@ import supplierSlice from './supplierSlice';
 import rolSlice from './rolSlice';
 import buySlice from './buySlice';
 import cajaSlice from './cajaSlice';
+import moduloSlice from './moduloSlice';
 
 import { CategoryState } from '@/pages/Category';
 import { BrandState } from '@/pages/Brand';
@@ -35,6 +36,7 @@ import { ProductState } from '@/pages/product';
 import { UserState } from '@/pages/User/models/user.domain.type';
 import { BuyState } from '@/pages/Buy/models/buy.domain.type';
 import { CajaState } from '@/pages/Caja';
+import { ModuloState } from '@/modules/modulo/models/modulo.type';
 
 
 interface sidebarInfo {
@@ -67,6 +69,7 @@ export interface AppStore {
   rol: RoleState
   buy: BuyState
   caja: CajaState
+  modulo: ModuloState
 }
 
 export const store = configureStore<AppStore>({
@@ -87,7 +90,8 @@ export const store = configureStore<AppStore>({
     supplier: supplierSlice,
     rol: rolSlice,
     buy: buySlice,
-    caja: cajaSlice
+    caja: cajaSlice,
+    modulo: moduloSlice
   },
 });
 

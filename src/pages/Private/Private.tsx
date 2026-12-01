@@ -3,14 +3,18 @@ import { Navigate, Route } from 'react-router-dom'
 import { RoutesWithNotFound } from '@/utils'
 import { PrivateRoutes } from '@/models'
 import { PermissionGuard } from '@/guards/permission.guard'
+import { ModuleGuard } from '@/guards/module.guard'
 import { publicRoutes, protectedRoutes } from './routes.config'
 import Loading from '@/components/Loading'
+import { ModuloListener } from '@/modules/modulo/components/ModuloListener'
 
 function Private() {
   return (
-    <RoutesWithNotFound>
-      <>
-        <Route path="/" element={<Navigate to={PrivateRoutes.DASHBOARD} />} />
+    <>
+      <ModuloListener />
+      <RoutesWithNotFound>
+        <>
+          <Route path="/" element={<Navigate to={PrivateRoutes.DASHBOARD} />} />
 
         {publicRoutes.map(({ path, Component }) => (
           <Route
@@ -24,21 +28,24 @@ function Private() {
           />
         ))}
 
-        {protectedRoutes.map(({ path, Component, permission }) => (
+        {protectedRoutes.map(({ path, Component, permission, featureKey }) => (
           <Route
             key={path}
             path={path}
             element={
-              <PermissionGuard permission={permission}>
-                <Suspense fallback={<Loading loading />}>
-                  <Component />
-                </Suspense>
-              </PermissionGuard>
+              <ModuleGuard featureKey={featureKey}>
+                <PermissionGuard permission={permission}>
+                  <Suspense fallback={<Loading loading />}>
+                    <Component />
+                  </Suspense>
+                </PermissionGuard>
+              </ModuleGuard>
             }
           />
         ))}
-      </>
-    </RoutesWithNotFound>
+        </>
+      </RoutesWithNotFound>
+    </>
   )
 }
 

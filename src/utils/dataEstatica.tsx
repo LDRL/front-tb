@@ -9,12 +9,14 @@ import ShoppingCartIcon   from '@mui/icons-material/ShoppingCart';
 import SettingsIcon from '@mui/icons-material/Settings';
 
 import { PERMISSIONS } from '@/modules/auth/helper/permissions';
+import { MODULE_FEATURE } from '@/modules/modulo/helper/moduleGates';
 
 export interface SidebarSubLink {
   title: string;
   path: string;
   icon?: React.ReactNode;
   permission?: string | null;
+  featureKey?: string | string[] | null;
 }
 
 export interface SidebarLink {
@@ -23,6 +25,7 @@ export interface SidebarLink {
   to: string;
   path?: string;
   permission: string | string[] | null;
+  featureKey?: string | string[] | null;
 
   subNav?: SidebarSubLink[];
 
@@ -74,27 +77,41 @@ export const LinksArray: SidebarLink[] = [
       PERMISSIONS.PUBLICOS.READ,
       PERMISSIONS.DESCUENTOS.READ
     ],
+    featureKey: [
+      MODULE_FEATURE.PRODUCTOS,
+      MODULE_FEATURE.CATEGORIAS,
+      MODULE_FEATURE.MARCAS,
+      MODULE_FEATURE.PRESENTACIONES,
+      MODULE_FEATURE.UNIDADES,
+      MODULE_FEATURE.TALLAS,
+      MODULE_FEATURE.COLORES,
+      MODULE_FEATURE.PUBLICOS,
+    ],
 
     subNav: [
       {
         title: "Producto",
         path: "/private/product",
-        permission: PERMISSIONS.PRODUCTS.READ
+        permission: PERMISSIONS.PRODUCTS.READ,
+        featureKey: MODULE_FEATURE.PRODUCTOS,
       },
       {
         title: "Categorias",
         path: "/private/category",
         permission: PERMISSIONS.CATEGORIES.READ,
+        featureKey: MODULE_FEATURE.CATEGORIAS,
       },
       {
         title: "Marcas",
         path: "/private/brand",
         permission: PERMISSIONS.BRANDS.READ,
+        featureKey: MODULE_FEATURE.MARCAS,
       },
       {
         title: "Presentaciones",
         path: "/private/presentation",
         permission: PERMISSIONS.PRESENTATIONS.READ,
+        featureKey: MODULE_FEATURE.PRESENTACIONES,
       },
       {
         title: "Descuentos",
@@ -105,21 +122,25 @@ export const LinksArray: SidebarLink[] = [
         title: "Unidades de medida",
         path: "/private/unit",
         permission: PERMISSIONS.UNITS.READ,
+        featureKey: MODULE_FEATURE.UNIDADES,
       },
       {
         title: "Tallas",
         path: "/private/talla",
         permission: PERMISSIONS.TALLAS.READ,
+        featureKey: MODULE_FEATURE.TALLAS,
       },
       {
         title: "Colores",
         path: "/private/color",
         permission: PERMISSIONS.COLORS.READ,
+        featureKey: MODULE_FEATURE.COLORES,
       },
       {
         title: "Públicos",
         path: "/private/publico",
         permission: PERMISSIONS.PUBLICOS.READ,
+        featureKey: MODULE_FEATURE.PUBLICOS,
       },
     ],
   },
@@ -128,14 +149,16 @@ export const LinksArray: SidebarLink[] = [
     icon: <PointOfSaleIcon />,
     to: "/private/sale",
     path: "/private/sale",
-    permission: PERMISSIONS.SALES.READ
+    permission: PERMISSIONS.SALES.READ,
+    featureKey: MODULE_FEATURE.VENTAS,
   },
   {
     label: "POS",
     icon: <PointOfSaleIcon />,
     to: "/private/pos",
     path: "/private/pos",
-    permission: PERMISSIONS.SALES.READ
+    permission: PERMISSIONS.SALES.READ,
+    featureKey: MODULE_FEATURE.POS,
   },
 
   {
@@ -143,16 +166,19 @@ export const LinksArray: SidebarLink[] = [
     icon: <AccountBalanceWalletIcon />,
     to: "#",
     permission: PERMISSIONS.CAJA.READ,
+    featureKey: MODULE_FEATURE.CAJA,
     subNav: [
       {
         title: "Sesión de caja",
         path: "/private/caja/sesion",
         permission: PERMISSIONS.CAJA.READ,
+        featureKey: MODULE_FEATURE.CAJA,
       },
       {
         title: "Historial",
         path: "/private/caja/historial",
         permission: PERMISSIONS.CAJA.READ,
+        featureKey: MODULE_FEATURE.CAJA,
       },
     ],
   },
@@ -162,7 +188,8 @@ export const LinksArray: SidebarLink[] = [
     icon: <ShoppingCartIcon />,
     to: "/private/buy",
     path: "/private/buy",
-    permission: PERMISSIONS.PURCHASES.READ
+    permission: PERMISSIONS.PURCHASES.READ,
+    featureKey: MODULE_FEATURE.COMPRAS,
   },
 
   {
@@ -173,17 +200,20 @@ export const LinksArray: SidebarLink[] = [
       PERMISSIONS.PROVIDERS.READ,
       PERMISSIONS.CLIENTS.READ
     ],
+    featureKey: [MODULE_FEATURE.PROVEEDORES, MODULE_FEATURE.CLIENTES],
 
     subNav: [
       {
         title: "Proveedores",
         path: "/private/proveedor",
         permission: PERMISSIONS.PROVIDERS.READ,
+        featureKey: MODULE_FEATURE.PROVEEDORES,
       },
       {
         title: "Clientes",
         path: "/private/client",
         permission: PERMISSIONS.CLIENTS.READ,
+        featureKey: MODULE_FEATURE.CLIENTES,
       },
     ],
   },
@@ -192,7 +222,7 @@ export const LinksArray: SidebarLink[] = [
     label: "Administración",
     icon: <SettingsIcon />,
     to: "#",
-    permission: PERMISSIONS.USERS.READ,
+    permission: [PERMISSIONS.USERS.READ, PERMISSIONS.NEGOCIO.READ],
 
     subNav: [
       {
@@ -205,6 +235,11 @@ export const LinksArray: SidebarLink[] = [
         path: "/private/user",
         permission: PERMISSIONS.USERS.READ,
       },
+      {
+        title: "Negocio",
+        path: "/private/configuracion/negocio",
+        permission: PERMISSIONS.NEGOCIO.READ,
+      },
     ],
   },
   {
@@ -212,17 +247,20 @@ export const LinksArray: SidebarLink[] = [
     icon: <SummarizeIcon />,
     to: "#",
     permission: null,
+    featureKey: MODULE_FEATURE.INVENTARIO,
 
     subNav: [
       {
         title: "Inventario",
         path: "/private/reporte/inventario",
-        permission: PERMISSIONS.REPORT.READ
+        permission: PERMISSIONS.REPORT.READ,
+        featureKey: MODULE_FEATURE.INVENTARIO,
       },
       {
         title: "Lotes",
         path: "/private/reporte/lote",
-        permission: PERMISSIONS.LOTE.READ
+        permission: PERMISSIONS.LOTE.READ,
+        featureKey: MODULE_FEATURE.INVENTARIO,
       },
     ],
   },

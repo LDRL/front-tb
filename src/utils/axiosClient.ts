@@ -1,6 +1,7 @@
 import axios, { AxiosError } from 'axios';
 import { userKey } from '@/redux/authSlice';
 import { notifySessionExpired } from '@/modules/auth/lib/sessionExpiry';
+import { notifyModuleInactive } from '@/modules/modulo/lib/moduleInactive';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -29,12 +30,19 @@ axiosClient.interceptors.request.use((config) => {
 
 axiosClient.interceptors.response.use(
   (response) => response,
-  (error: AxiosError) => {
+  (error: AxiosError<any>) => {
     const config = error.config;
+    const data = error.response?.data;
     const isSessionExpiration = error.response?.status === 401 && !config?.skipAuthRedirect;
 
     if (isSessionExpiration) {
       notifySessionExpired();
+    }
+
+    const code = data?.code ?? data?.error?.code;
+    if (error.response?.status === 403 && code === "MODULO_INACTIVO") {
+      const featureKey = data?.detalles?.modulo ?? data?.error?.detalles?.modulo;
+      notifyModuleInactive(featureKey);
     }
 
     return Promise.reject(error);

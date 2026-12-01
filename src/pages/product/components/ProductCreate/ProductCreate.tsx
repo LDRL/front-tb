@@ -1,17 +1,6 @@
 import React, {useEffect, useState } from 'react';
 import { RootState } from '@/redux/store';
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogContentText,
-  DialogTitle,
-  Tab,
-  Tabs,
-  Tooltip
-} from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Tab, Tabs, Tooltip, Typography } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppIconButton, FormAutocompleteAsync,  FormInputImage,  FormInputNumber,  FormInputText, FormTextArea, IosSwitch } from '@/components';
@@ -30,10 +19,9 @@ import { ProductForm, RowErrors, VariantGroupErrors } from '../../models/product
 import { useProductDetails, useProductVariantGroups } from '../../hooks/useProduct';
 import { useSaveProduct } from '../../hooks/useSaveProduct';
 import { getErrorMessage } from '@/utils/axiosClient';
-import {
-  buildPresentacionesPayload,
-  validatePresentaciones,
-} from '../../schema/presentationRules';
+import { useModuloMapa } from "@/modules/modulo/hooks/useModuloMapa";
+import { MODULE_FEATURE } from "@/modules/modulo/helper/moduleGates";
+import { buildPresentacionesPayload, validatePresentaciones, } from '../../schema/presentationRules';
 import { validateVariantGroups } from '../../schema/variantRules';
 import { PresentationsTab } from '../PresentationsTab/PresentationsTab';
 import { ProductPricesTab } from '../ProductPricesTab/ProductPricesTab';
@@ -56,6 +44,14 @@ const CreateProduct: React.FC = () => {
     defaultValues: { name: '', hasExpiration: false, hasVariants: false, variantes: [] },
   });
 
+
+  const { isModuleActive } = useModuloMapa();
+  const tallasModuleActive = isModuleActive(MODULE_FEATURE.TALLAS);
+  const coloresModuleActive = isModuleActive(MODULE_FEATURE.COLORES);
+  const variantsModuleEnabled = tallasModuleActive || coloresModuleActive;
+
+  const publicoModuleActive = isModuleActive(MODULE_FEATURE.PUBLICOS);
+
   const hasExpiration = watch('hasExpiration');
   const hasVariants = watch('hasVariants');
 
@@ -64,7 +60,8 @@ const CreateProduct: React.FC = () => {
   const {data: marcaOptions, isLoading: isMarcaLoading, isError: isMarcaError} = useFetchMarcaOptions();
 
   const {data: unitOptions} =   useFetchUnitOptions();
-  const {data: publicoOptions} = useFetchPublicoOptions();
+
+  const { data: publicoOptions } = useFetchPublicoOptions(publicoModuleActive);
 
   const {
     rows, addEmptyRow, updateRow, deleteRow, updateRowPrecios, hydrateRows, clearRows
@@ -82,6 +79,7 @@ const CreateProduct: React.FC = () => {
   } = useProductVariantGroups();
 
   const { saveProduct, isSaving } = useSaveProduct();
+  
 
   const [rowErrors, setRowErrors] = useState<Record<string, RowErrors>>({});
   const [variantGroupErrors, setVariantGroupErrors] = useState<Record<string, VariantGroupErrors>>({});
@@ -335,15 +333,18 @@ const CreateProduct: React.FC = () => {
                       getOptionValue={(o: any) => o.value}
                     />
 
-                    <FormAutocompleteAsync
-                      name="idPublico"
-                      control={control}
-                      label="Público objetivo"
-                      options={publicoOptions || []}
-                      disabled={!hasVariants}
-                      getOptionLabel={(o: any) => o.label}
-                      getOptionValue={(o: any) => o.value}
-                    />
+                    { publicoModuleActive   && (
+                      <FormAutocompleteAsync
+                        name="idPublico"
+                        control={control}
+                        label="Público objetivo"
+                        options={publicoOptions || []}
+                        disabled={!hasVariants}
+                        getOptionLabel={(o: any) => o.label}
+                        getOptionValue={(o: any) => o.value}
+                      />
+                      )
+                    }
 
                     <FormInputNumber
                       name="stockMinimum"
@@ -351,8 +352,6 @@ const CreateProduct: React.FC = () => {
                       control={control}
                       rules={{ required: 'stock minimo es un campo requerido' }}
                     />
-
-
                     
                   </div>
                 </div>
@@ -385,7 +384,9 @@ const CreateProduct: React.FC = () => {
                         name="hasVariants"
                         size="small"
                         checked={!!hasVariants}
+                        disabled={!variantsModuleEnabled && !hasVariants}
                         onChange={(value) => {
+                          if (value && !variantsModuleEnabled) return;
                           setValue('hasVariants', value);
                           if (!value) {
                             setValue('idPublico', null);
@@ -396,6 +397,11 @@ const CreateProduct: React.FC = () => {
                         color="var(--color-primary)"
                         label="Tiene variantes (habilita la pestaña de variantes)"
                       />
+                      {!variantsModuleEnabled && (
+                        <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 0.5 }}>
+                          Los módulos de tallas y colores están inactivos. Actívalos para gestionar variantes.
+                        </Typography>
+                      )}
                 </div>
               
 
