@@ -43,6 +43,7 @@ const unitOptions: { value: RestaurantUnit; label: string }[] = [
 type InventoryItemForm = InventoryItem & {
   stockInput?: number | '' | null;
   minStockInput?: number | '' | null;
+  priceInput?: number | '' | null;
 };
 
 const emptyItem = (): InventoryItemForm => ({
@@ -52,8 +53,10 @@ const emptyItem = (): InventoryItemForm => ({
   unit: 'unit',
   stock: null,
   minStock: null,
+  price: null,
   stockInput: '',
   minStockInput: '',
+  priceInput: '',
   trackInventory: true,
   isActive: true,
 });
@@ -79,6 +82,7 @@ export default function InventoryItemsPage() {
       ...item,
       stockInput: item.stock ?? '',
       minStockInput: item.minStock ?? '',
+      priceInput: item.price ?? '',
     });
     setOpen(true);
   };
@@ -98,6 +102,10 @@ export default function InventoryItemsPage() {
         data.minStockInput === '' || data.minStockInput === null || data.minStockInput === undefined || Number.isNaN(Number(data.minStockInput))
           ? null
           : Number(data.minStockInput),
+      price:
+        data.priceInput === '' || data.priceInput === null || data.priceInput === undefined || Number.isNaN(Number(data.priceInput))
+          ? null
+          : Number(data.priceInput),
       updatedAt: new Date().toISOString(),
       createdAt: data.createdAt ?? new Date().toISOString(),
     });
@@ -121,6 +129,7 @@ export default function InventoryItemsPage() {
             <TableCell>Nombre</TableCell>
             <TableCell>Tipo</TableCell>
             <TableCell>Unidad</TableCell>
+            <TableCell>Precio</TableCell>
             <TableCell>Stock</TableCell>
             <TableCell>Controla inv.</TableCell>
             <TableCell>Activo</TableCell>
@@ -133,6 +142,7 @@ export default function InventoryItemsPage() {
               <TableCell>{item.name}</TableCell>
               <TableCell>{kindOptions.find((k) => k.value === item.kind)?.label ?? item.kind}</TableCell>
               <TableCell>{item.unit}</TableCell>
+              <TableCell>{item.price != null ? `Q ${Number(item.price).toFixed(2)}` : '-'}</TableCell>
               <TableCell>{item.stock ?? '-'}</TableCell>
               <TableCell>{item.trackInventory ? 'Sí' : 'No'}</TableCell>
               <TableCell>{item.isActive === false ? 'No' : 'Sí'}</TableCell>
@@ -146,7 +156,7 @@ export default function InventoryItemsPage() {
           ))}
           {items.length === 0 && (
             <TableRow>
-              <TableCell colSpan={7}>
+              <TableCell colSpan={8}>
                 <Typography variant="body2" color="text.secondary">No hay Insumos registrados.</Typography>
               </TableCell>
             </TableRow>
@@ -190,6 +200,7 @@ export default function InventoryItemsPage() {
                 )}
               />
 
+              <FormInputNumber name="priceInput" control={control} label="Precio" />
               <FormInputNumber name="stockInput" control={control} label="Stock" />
               <FormInputNumber name="minStockInput" control={control} label="Stock mínimo" />
 

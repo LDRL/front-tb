@@ -125,6 +125,7 @@ export default function RecipesPage() {
             <TableCell>Nombre</TableCell>
             <TableCell>Descripción</TableCell>
             <TableCell>Ingredientes</TableCell>
+            <TableCell>Total</TableCell>
             <TableCell align="right">Acciones</TableCell>
           </TableRow>
         </TableHead>
@@ -134,6 +135,15 @@ export default function RecipesPage() {
               <TableCell>{recipe.name}</TableCell>
               <TableCell>{recipe.description || '-'}</TableCell>
               <TableCell>{recipe.components?.length ?? 0}</TableCell>
+              <TableCell>
+                {(() => {
+                  const total = (recipe.components || []).reduce((acc, c) => {
+                    const item = inventoryItems.find((i) => i.id === c.inventoryItemId);
+                    return acc + Number(item?.price ?? 0) * Number(c.quantity ?? 0);
+                  }, 0);
+                  return `Q ${total.toFixed(2)}`;
+                })()}
+              </TableCell>
               <TableCell align="right">
                 <Stack direction="row" spacing={1} justifyContent="flex-end">
                   <Button size="small" onClick={() => openEdit(recipe)}>Editar</Button>
@@ -144,7 +154,7 @@ export default function RecipesPage() {
           ))}
           {recipes.length === 0 && (
             <TableRow>
-              <TableCell colSpan={4}>
+              <TableCell colSpan={5}>
                 <Typography variant="body2" color="text.secondary">No hay recetas registradas.</Typography>
               </TableCell>
             </TableRow>
@@ -202,6 +212,20 @@ export default function RecipesPage() {
                           </TextField>
                         )}
                       />
+                      <TextField
+                        label="Total"
+                        size="small"
+                        fullWidth
+                        value={(() => {
+                          const comp = watched?.components?.[index];
+                          const item = inventoryItems.find((i) => i.id === comp?.inventoryItemId);
+                          const price = Number(item?.price ?? 0);
+                          const qty = Number(comp?.quantity ?? 0);
+                          const total = price * qty;
+                          return total > 0 ? `Q ${total.toFixed(2)}` : 'Q 0.00';
+                        })()}
+                        InputProps={{ readOnly: true }}
+                      />
                       <Controller
                         name={`components.${index}.optional` as const}
                         control={control}
@@ -219,9 +243,22 @@ export default function RecipesPage() {
               ))}
 
               {(watched?.components || []).length > 0 && (
-                <Typography variant="caption" color="text.secondary">
-                  Resumen: {(watched.components || []).filter(c => c.inventoryItemId).map(c => `${itemName(c.inventoryItemId)} (${c.quantity} ${c.unit})`).join(', ')}
-                </Typography>
+                <>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                    Total receta: {(() => {
+                      const total = (watched.components || []).reduce((acc, c) => {
+                        const item = inventoryItems.find((i) => i.id === c.inventoryItemId);
+                        const price = Number(item?.price ?? 0);
+                        const qty = Number(c.quantity ?? 0);
+                        return acc + price * qty;
+                      }, 0);
+                      return `Q ${total.toFixed(2)}`;
+                    })()}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Resumen: {(watched.components || []).filter(c => c.inventoryItemId).map(c => `${itemName(c.inventoryItemId)} (${c.quantity} ${c.unit})`).join(', ')}
+                  </Typography>
+                </>
               )}
             </Stack>
           </Box>

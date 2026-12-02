@@ -260,11 +260,6 @@ export const LinksArray: SidebarLink[] = [
         permission: PERMISSIONS.USERS.READ,
       },
       {
-        title: "Configuración",
-        path: "/private/configuracion",
-        permission: PERMISSIONS.USERS.READ,
-      },
-      {
         title: "Negocio",
         path: "/private/configuracion/negocio",
         permission: PERMISSIONS.NEGOCIO.READ,

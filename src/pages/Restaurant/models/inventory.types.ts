@@ -14,6 +14,7 @@ export interface InventoryItem extends AuditFields {
    */
   stock?: number | null;
   minStock?: number | null;
+  price?: number | null;
   trackInventory?: boolean;
   /**
    * Optional reference to an existing catalog/product record when applicable.
