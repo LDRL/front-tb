@@ -1,6 +1,6 @@
 import React, {useEffect, useState } from 'react';
 import { RootState } from '@/redux/store';
-import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Tab, Tabs, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, Tab, Tabs, Tooltip } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppIconButton, FormAutocompleteAsync,  FormInputImage,  FormInputNumber,  FormInputText, FormTextArea, IosSwitch } from '@/components';
@@ -139,16 +139,16 @@ const CreateProduct: React.FC = () => {
   }, [currentProduct, id, reset, hydrateRows, hydrateGroups]);
 
   useEffect(() => {
-    if (!hasVariants && activeTab === 1) {
+    if ((!hasVariants || !variantsModuleEnabled) && activeTab === 1) {
       setActiveTab(0);
     }
-    if (!hasVariants) {
+    if (!hasVariants || !variantsModuleEnabled) {
       clearGroups();
       setVariantGroupErrors({});
     }
-  }, [hasVariants, activeTab, clearGroups]);
+  }, [hasVariants, variantsModuleEnabled, activeTab, clearGroups]);
 
-  const tabOrder = hasVariants ? [0, 1, 2, 3] : [0, 2, 3];
+  const tabOrder = hasVariants && variantsModuleEnabled ? [0, 1, 2, 3] : [0, 2, 3];
   const currentTabIndex = tabOrder.indexOf(activeTab);
   const isLastTab = currentTabIndex === tabOrder.length - 1;
 
@@ -171,7 +171,8 @@ const CreateProduct: React.FC = () => {
       return;
     }
 
-    const variantResult = validateVariantGroups(variantGroups, !!data.hasVariants);
+    const canUseVariants = !!data.hasVariants && variantsModuleEnabled;
+    const variantResult = validateVariantGroups(variantGroups, canUseVariants);
     if (!variantResult.ok) {
       setVariantGroupErrors(variantResult.errors);
       setActiveTab(1);
@@ -180,7 +181,7 @@ const CreateProduct: React.FC = () => {
     }
 
     const presentacions = buildPresentacionesPayload(rows);
-    const variantes = data.hasVariants ? variantFlatRows : [];
+    const variantes = canUseVariants ? variantFlatRows : [];
 
     const newProduct: ProductForm = {
       ...data,
@@ -278,11 +279,10 @@ const CreateProduct: React.FC = () => {
             allowScrollButtonsMobile
             sx={{ mb: 2 }}
           >
-            <Tab label="Información general" />
-            <Tab label="Variantes" disabled={!hasVariants} />
-            <Tab label="Presentaciones ventas" />
-            <Tab label="Precios" />
-            
+            <Tab value={0} label="Información general" />
+            {variantsModuleEnabled && <Tab value={1} label="Variantes" disabled={!hasVariants} />}
+            <Tab value={2} label="Presentaciones ventas" />
+            <Tab value={3} label="Precios" />
           </Tabs>
 
           {/* ── Tab: Información general ── */}
@@ -379,6 +379,8 @@ const CreateProduct: React.FC = () => {
                       />
                 </div>
 
+                {variantsModuleEnabled && (
+
                 <div className='section' >
                       <IosSwitch
                         name="hasVariants"
@@ -397,12 +399,9 @@ const CreateProduct: React.FC = () => {
                         color="var(--color-primary)"
                         label="Tiene variantes (habilita la pestaña de variantes)"
                       />
-                      {!variantsModuleEnabled && (
-                        <Typography variant="caption" color="warning.main" sx={{ display: 'block', mt: 0.5 }}>
-                          Los módulos de tallas y colores están inactivos. Actívalos para gestionar variantes.
-                        </Typography>
-                      )}
+                      
                 </div>
+                )}
               
 
               <div className="container_selector"></div>
@@ -428,7 +427,8 @@ const CreateProduct: React.FC = () => {
           )}
 
           {/* ── Tab: Variantes ── */}
-          {activeTab === 1 && hasVariants && (
+          
+          {activeTab === 1 && hasVariants && variantsModuleEnabled && (
             <VariantsTab
               groups={variantGroups}
               groupErrors={variantGroupErrors}
