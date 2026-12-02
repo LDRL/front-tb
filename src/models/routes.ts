@@ -52,8 +52,18 @@ export const PrivateRoutes = {
     ROL_EDIT: 'rol/:id/editar',
 
     CONFIGURACION: 'configuracion',
+    NEGOCIO: 'configuracion/negocio',
 
     REPORTE: 'reporte',
     REPORTE_INVENTARIO: 'reporte/inventario',
     REPORTE_LOTE_X_VENCER: 'reporte/lote',
+
+    CAJA: 'caja',
+    CAJA_SESION_CAJA: 'caja/sesion',
+    CAJA_HISTORIAL: 'caja/historial',
+    CAJA_SESION: 'caja/sesiones/:id',
+
+    DESCUENTO: 'descuento',
+    DESCUENTO_CREATE: 'descuento/create',
+    DESCUENTO_EDIT: 'descuento/:id/editar',
 }

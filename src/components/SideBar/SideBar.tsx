@@ -7,6 +7,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { updateSidebar, toggleMobileMenu } from '@/redux/sidebar';
 import { hasPermission } from '@/modules/auth/helper/auth.helper';
+import { useModuloMapa } from '@/modules/modulo/hooks/useModuloMapa';
 
 const sinImagen = '/logo1.png';
 
@@ -18,6 +19,7 @@ const Sidebar = () => {
   const location = useLocation();
   const [openSubnav, setOpenSubnav] = useState<string | null>(null);
   const isOpen = sidebarState.state || sidebarState.mobileOpen;
+  const { isModuleActive } = useModuloMapa();
 
   const hasAnyPermission = (permission: string | string[] | null): boolean => {
     if (!permission) return true;
@@ -27,23 +29,26 @@ const Sidebar = () => {
     return permissions.some((p) => hasPermission(user, p));
   };
 
-  const filteredLinks = LinksArray.filter((item) => hasAnyPermission(item.permission));
+  const canAccessItem = (permission: string | string[] | null, featureKey?: string | string[] | null) =>
+    hasAnyPermission(permission) && isModuleActive(featureKey);
 
-  const linksWithFilteredSubNav = filteredLinks
+  const linksWithFilteredSubNav = LinksArray
     .map((item) => {
       if (!item.subNav) return item;
 
-      const filteredSubNav = item.subNav.filter((subItem) => {
-        if (!subItem.permission) return true;
-        return hasPermission(user, subItem.permission);
-      });
+      const filteredSubNav = item.subNav.filter((subItem) =>
+        canAccessItem(subItem.permission ?? null, subItem.featureKey)
+      );
 
       return {
         ...item,
         subNav: filteredSubNav
       };
     })
-    .filter((item) => (item.subNav ? item.subNav.length > 0 : true));
+    .filter((item) => {
+      if (item.subNav) return item.subNav.length > 0;
+      return canAccessItem(item.permission, item.featureKey);
+    });
 
   useEffect(() => {
     const activeParent = linksWithFilteredSubNav.find((item) =>
@@ -57,7 +62,7 @@ const Sidebar = () => {
     if (activeParent) {
       setOpenSubnav(activeParent.label);
     }
-  }, [location.pathname, user]);
+  }, [location.pathname, user, isModuleActive]);
 
   const handleSubnavClick = (label: string) => {
     if (!isOpen) {
@@ -114,7 +119,7 @@ const Sidebar = () => {
                   [styles.Logocontent_open]: isOpen
                 })}>  
               <div className={styles.imgcontent}>
-                 <img src={sinImagen} alt='Sin imagen' /> 
+                <img src={sinImagen} alt='Sin imagen' /> 
               </div>
 
               
@@ -182,8 +187,6 @@ const Sidebar = () => {
                                   [styles.LinkSub_active]: isSubActive
                                 })}
                                 onClick={() => {
-                                  setOpenSubnav(null);
-
                                   if (sidebarState.mobileOpen) {
                                     dispatch(toggleMobileMenu());
                                   }

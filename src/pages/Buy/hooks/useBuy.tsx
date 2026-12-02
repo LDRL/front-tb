@@ -5,7 +5,7 @@ import { BuyListAdapter, mapBuyToCreatePayload } from '../adapter';
 import { useSelector } from 'react-redux';
 import { useEffect, useState } from 'react';
 import { pageSize, PaginationModel } from '@/utils';
-import { fetchBuyAnnul, fetchBuyCreate } from '../services/buy';
+import { fetchBuyAnnul, fetchBuyCreate, fetchRegisterBuyPayment } from '../services/buy';
 import { userKey } from '@/redux/authSlice';
 import { ApiBuy, ApiHeaderBuy } from '../models/buy.api.type';
 import { Buy, BuyList, Detail } from '../models/buy.domain.type';
@@ -96,7 +96,7 @@ export const useCreateBuy = () => {
     const idusuario = usuario?.id;
 
 
-    return useMutation<Buy, Error | unknown, Buy>({
+    return useMutation<Buy & { advertencias?: any[] }, Error | unknown, Buy>({
         mutationFn: async (newBuy) => {
             if (!idsucursal) throw new Error("No sucursal");
             if (!idusuario) throw new Error("No usuario");
@@ -107,7 +107,7 @@ export const useCreateBuy = () => {
                 idsucursal
             );
 
-            const [error, producto] = await fetchBuyCreate(
+            const [error, producto, response] = await fetchBuyCreate(
                 `${apiUrl}compras`,
                 payload
             );
@@ -118,7 +118,15 @@ export const useCreateBuy = () => {
                 throw new Error('Producto no creado');
             }
 
-            return producto;
+            const advertencias =
+              response?.data?.data?.advertencias ??
+              response?.data?.advertencias ??
+              [];
+
+            return {
+              ...producto,
+              advertencias: Array.isArray(advertencias) ? advertencias : [],
+            };
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['buys'] });
@@ -142,11 +150,40 @@ export const useShowBuy = (id:string) => {
 export const useAnnulBuy = () => {
   const queryClient = useQueryClient();
 
-  return useMutation<any, Error | unknown, { id: number | string }>({
-    mutationFn: async ({ id }) => {
-      const [error, data] = await fetchBuyAnnul(`${apiUrl}compras/anular/${id}`);
+  return useMutation<any, Error | unknown, { id: number | string; idcaja?: number }>({
+    mutationFn: async ({ id, idcaja }) => {
+      const [error, data] = await fetchBuyAnnul(`${apiUrl}compras/anular/${id}`, idcaja ? { idcaja } : undefined);
       if (error) throw error;
       return data;
+    },
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['buys'] });
+      queryClient.invalidateQueries({ queryKey: ['showBuy', String(variables.id)] });
+      queryClient.invalidateQueries({ queryKey: ['showBuy', variables.id] });
+    },
+  });
+};
+
+export const useRegisterBuyPayment = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation<
+    any,
+    Error | unknown,
+    { id: number | string; payload: { importe: number; idtipopago: number; estado: 'Pagado' | 'Pendiente'; fecha_pago?: string; idcaja?: number } }
+  >({
+    mutationFn: async ({ id, payload }) => {
+      const [error, data, response] = await fetchRegisterBuyPayment(`${apiUrl}compras/${id}/pagos`, payload);
+      if (error) throw error;
+      const advertencias =
+        response?.data?.data?.advertencias ??
+        response?.data?.advertencias ??
+        data?.advertencias ??
+        [];
+      return {
+        ...(data ?? {}),
+        advertencias: Array.isArray(advertencias) ? advertencias : [],
+      };
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['buys'] });

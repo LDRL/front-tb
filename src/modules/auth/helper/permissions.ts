@@ -103,6 +103,34 @@ export const PERMISSIONS = {
     CREATE: "sucursales:create",
     UPDATE: "sucursales:update",
     DELETE: "sucursales:delete",
+  },
+
+  CAJA: {
+    READ: "caja:read",
+    CREATE: "caja:create",
+    UPDATE: "caja:update",
+    DELETE: "caja:delete",
+    OPERAR: "caja:operar",
+  },
+
+  DESCUENTOS: {
+    READ: "descuentos:read",
+    CREATE: "descuentos:create",
+    UPDATE: "descuentos:update",
+    DELETE: "descuentos:delete",
+  },
+
+  NEGOCIO: {
+    READ: "negocio:read",
+    UPDATE: "negocio:update",
+  },
+
+  REPORT: {
+    READ: "reporte:read",
+  },
+
+  LOTE: {
+    READ: "lotes:read",
   }
 
 } as const;

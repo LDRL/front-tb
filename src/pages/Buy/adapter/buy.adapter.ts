@@ -60,7 +60,8 @@ export const HeaderBuyAdapter = (buy: ApiHeaderBuy): HeaderBuy => {
             address: buy.direccion,
             providerId: buy.idproveedor,
             providerName: buy.Proveedor?.nombre ?? "",
-            total: buy.total,
+            total: Number(buy.total ?? 0),
+            saldoPendiente: buy.saldoPendiente !== undefined ? Number(buy.saldoPendiente) : undefined,
         },
 
         details: (buy.Detalles ?? []).map((d) => ({
@@ -71,6 +72,13 @@ export const HeaderBuyAdapter = (buy: ApiHeaderBuy): HeaderBuy => {
             subtotal: Number((Number(d.cantidad) * Number(d.costo)).toFixed(2)),
             product: d.ProductoPresentacion.Producto.nombre,
             variant: variantLabelFromHeaderDetail(d),
+        })),
+        payments: (buy.Pagos ?? []).map((p) => ({
+            id: p.idpago ?? p._id ?? `${p.idcompra}-${p.fecha_pago}-${p.importe}`,
+            amount: Number(p.importe ?? 0),
+            paymentTypeId: Number(p.idtipopago ?? 0),
+            status: String(p.estado ?? ''),
+            date: p.fecha_pago,
         })),
     };
 };
@@ -87,6 +95,7 @@ export const mapBuyToCreatePayload = (buy: Buy,idusuario: number, idsucursal: nu
   idusuario,
   idsucursal,
   total: buy.total ?? 0,
+  ...(buy.idCaja ? { idcaja: buy.idCaja } : {}),
 
   detalles: buy.details.map(d => ({
     idprodPresenta: d.codProductPresentation,
@@ -95,6 +104,14 @@ export const mapBuyToCreatePayload = (buy: Buy,idusuario: number, idsucursal: nu
     costo: d.cost,
     ...(d.expirationDate ? { fecha_vencimiento: d.expirationDate } : {}),
   })),
+  ...(buy.idTypePay
+    ? {
+        pago: {
+          idtipopago: buy.idTypePay,
+          estado: buy.paymentStatus ?? 'Pendiente',
+        },
+      }
+    : {}),
 });
 
 

@@ -339,13 +339,14 @@ interface ApiPublicoResponse {
     ok?: boolean;
 }
 
-export const useFetchPublicoOptions = () => {
+export const useFetchPublicoOptions = (enabled = true) => {
     return useQuery<Option[], Error>({
         queryKey: ['dropdownPublico'],
         queryFn: async () => {
             const response = await axiosClient.get<ApiPublicoResponse>(`${apiUrl}publicos/`);
             return PublicosAdapter(response.data.data);
         },
+        enabled,
     });
 };
 
