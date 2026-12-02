@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useForm } from "react-hook-form";
 import {
   Alert,
   Box,
@@ -13,12 +14,10 @@ import {
   DialogContentText,
   DialogTitle,
   Divider,
-  MenuItem,
   Stack,
-  Switch,
-  TextField,
   Typography,
 } from "@mui/material";
+import { FormAutocompleteAsync, FormInputText, IosSwitch } from "@/components";
 import { getErrorMessage } from "@/utils/axiosClient";
 import { toast } from "react-toastify";
 import { useNegocio } from "./hooks/useNegocio";
@@ -34,20 +33,32 @@ const getAxiosDetalles = (error: unknown): any => {
   return e?.response?.data?.detalles ?? e?.response?.data?.error?.detalles;
 };
 
+type NegocioForm = {
+  tipo: number | "";
+  nombreNegocio: string;
+};
+
 export default function NegocioPage() {
-  const [tipoSeleccionado, setTipoSeleccionado] = useState<number | "">("");
-  const [nombreNegocio, setNombreNegocio] = useState<string>("");
   const [plantillaLocal, setPlantillaLocal] = useState<Set<string>>(new Set());
   const [confirmAplicar, setConfirmAplicar] = useState(false);
 
-  const { estado, isLoadingEstado, isErrorEstado, tipos, tipoDetalle, isLoadingTipo, guardarPlantilla, aplicarTipo } =
+  const { control, watch, reset } = useForm<NegocioForm>({
+    defaultValues: { tipo: "", nombreNegocio: "" },
+  });
+
+  const tipoSeleccionado = (watch("tipo") ?? "") as number | "";
+  const nombreNegocio = watch("nombreNegocio") ?? "";
+
+  const { estado, isLoadingEstado, isErrorEstado, tipos, isLoadingTipos, tipoDetalle, isLoadingTipo, guardarPlantilla, aplicarTipo } =
     useNegocio(tipoSeleccionado);
 
   useEffect(() => {
     if (!estado?.configuracion) return;
-    setTipoSeleccionado(estado.configuracion.idtipo_negocio ?? "");
-    setNombreNegocio(estado.configuracion.nombre_negocio ?? "");
-  }, [estado?.configuracion.idtipo_negocio, estado?.configuracion.nombre_negocio]);
+    reset({
+      tipo: estado.configuracion.idtipo_negocio ?? "",
+      nombreNegocio: estado.configuracion.nombre_negocio ?? "",
+    });
+  }, [estado?.configuracion.idtipo_negocio, estado?.configuracion.nombre_negocio, reset]);
 
   useEffect(() => {
     if (!tipoDetalle?.modulos) return;
@@ -159,32 +170,31 @@ export default function NegocioPage() {
             </Alert>
             {*/}
 
-            <Stack direction={{ xs: "column", md: "row" }} spacing={2} sx={{ mb: 2 }}>
-              <TextField
-                select
-                size="small"
-                label="Tipo de negocio"
-                value={tipoSeleccionado}
-                onChange={(e) => setTipoSeleccionado(e.target.value === "" ? "" : Number(e.target.value))}
-                sx={{ minWidth: 280 }}
-              >
-                <MenuItem value="">Seleccione un tipo</MenuItem>
-                {tipos.map((t) => (
-                  <MenuItem key={t.idtipo_negocio} value={t.idtipo_negocio}>
-                    {t.nombre} ({t.codigo}){!t.estado ? " — inactivo" : ""}
-                  </MenuItem>
-                ))}
-              </TextField>
+            <div className="row" style={{marginBottom: 10 }}>
+              <Box sx={{ minWidth: 280, flex: 1 }}>
+                <FormAutocompleteAsync
+                  name="tipo"
+                  control={control}
+                  label="Tipo de negocio"
+                  options={tipos.map((t) => ({
+                    value: t.idtipo_negocio,
+                    label: `${t.nombre} (${t.codigo})${!t.estado ? " — inactivo" : ""}`,
+                  }))}
+                  isLoading={isLoadingTipos}
+                  getOptionLabel={(o: any) => o.label}
+                  getOptionValue={(o: any) => o.value}
+                />
+              </Box>
 
-              <TextField
-                size="small"
-                label="Nombre del negocio (opcional, al aplicar)"
-                value={nombreNegocio}
-                onChange={(e) => setNombreNegocio(e.target.value)}
-                sx={{ minWidth: 280 }}
-              />
-            </Stack>
-
+              <Box sx={{ minWidth: 280, flex: 1 }}>
+                <FormInputText
+                  name="nombreNegocio"
+                  control={control}
+                  label="Nombre del negocio (opcional, al aplicar)"
+                />
+              </Box>
+            </div>
+            
             {tipoSeleccionado === "" ? (
               <Alert severity="warning">Selecciona un tipo de negocio para editar su plantilla.</Alert>
             ) : isLoadingTipo ? (
@@ -243,13 +253,13 @@ export default function NegocioPage() {
                         </Box>
 
                         <Stack direction="row" spacing={1} alignItems="center">
-                          <Typography variant="body2" color="text.secondary">
-                            En plantilla
-                          </Typography>
-                          <Switch
+                          <IosSwitch
                             checked={checked}
                             disabled={modulo.es_core || guardarPlantilla.isPending}
-                            onChange={(e) => handleTogglePlantilla(modulo, e.target.checked)}
+                            onChange={(value) => handleTogglePlantilla(modulo, value)}
+                            color="var(--color-primary)"
+                            size="small"
+                            
                           />
                         </Stack>
                       </Box>
