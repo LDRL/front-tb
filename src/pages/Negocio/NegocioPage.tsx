@@ -192,18 +192,20 @@ export default function NegocioPage() {
             ) : (
               <>
                 <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mb: 2 }}>
-                  <Button variant="contained" onClick={handleGuardarPlantilla} disabled={guardarPlantilla.isPending}>
-                    Guardar
-                  </Button>
-                  {/*}
                   <Button
                     variant="outlined"
+                    onClick={handleGuardarPlantilla}
+                    disabled={guardarPlantilla.isPending}
+                  >
+                    Guardar plantilla
+                  </Button>
+                  <Button
+                    variant="contained"
                     onClick={() => setConfirmAplicar(true)}
                     disabled={aplicarTipo.isPending || !tipoEditando?.estado}
                   >
-                    Aplicar este tipo
+                    Aplicar cambios
                   </Button>
-                  {*/}
                 </Stack>
 
                 {!tipoEditando?.estado && (
@@ -264,12 +266,16 @@ export default function NegocioPage() {
         <DialogTitle>Aplicar tipo de negocio</DialogTitle>
         <DialogContent>
           <DialogContentText>
-            Se aplicará <strong>{tipoEditando?.nombre ?? "este tipo"}</strong> a la instalación. El estado activo de los módulos cambiará según la plantilla de este tipo.
+            Se aplicará <strong>{tipoEditando?.nombre ?? "este tipo"}</strong> a la instalación. El estado activo de los módulos cambiará según la plantilla guardada.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
           <Button onClick={() => setConfirmAplicar(false)}>Cancelar</Button>
-          <Button onClick={handleAplicarTipo} variant="contained" disabled={aplicarTipo.isPending}>
+          <Button
+            onClick={handleAplicarTipo}
+            variant="contained"
+            disabled={aplicarTipo.isPending}
+          >
             Aplicar
           </Button>
         </DialogActions>
